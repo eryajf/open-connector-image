@@ -5,7 +5,12 @@ This repository builds and publishes container images for
 
 The upstream project ships a Dockerfile but does not publish ready-to-use
 images. This repository keeps no source copy; the GitHub Actions workflow checks
-out the upstream project at build time and publishes the resulting image.
+out the upstream project at build time, builds it with the maintained Dockerfile
+in this repository, and publishes the resulting image.
+
+The maintained Dockerfile intentionally copies every runtime file required by
+the Node server, including SQLite migrations, so published images can run
+without bind-mounting files from the source repository.
 
 ## Images
 

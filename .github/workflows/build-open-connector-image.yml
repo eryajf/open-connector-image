@@ -38,6 +38,11 @@ jobs:
     timeout-minutes: 180
 
     steps:
+      - name: Checkout image builder
+        uses: actions/checkout@v4
+        with:
+          path: builder
+
       - name: Checkout upstream source
         uses: actions/checkout@v4
         with:
@@ -63,6 +68,12 @@ jobs:
             echo "ghcr_image=ghcr.io/${owner}/${IMAGE_NAME}"
             echo "cnb_image=${CNB_IMAGE}"
           } >> "${GITHUB_OUTPUT}"
+
+      - name: Prepare maintained Dockerfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp builder/Dockerfile upstream/Dockerfile.open-connector-image
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -131,7 +142,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./upstream
-          file: ./upstream/docker/Dockerfile
+          file: ./upstream/Dockerfile.open-connector-image
           platforms: ${{ env.PLATFORMS }}
           push: true
           tags: |

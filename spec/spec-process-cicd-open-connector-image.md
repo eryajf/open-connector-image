@@ -47,7 +47,7 @@ graph TD
 
 | ID | Requirement | Priority | Acceptance Criteria |
 | --- | --- | --- | --- |
-| REQ-001 | Build from `oomol-lab/open-connector` without storing source in this repo | High | Workflow checks out upstream source during the run |
+| REQ-001 | Build from `oomol-lab/open-connector` without storing source in this repo | High | Workflow checks out upstream source during the run and uses this repository's maintained Dockerfile |
 | REQ-002 | Run automatically once per week | High | Workflow contains a weekly schedule trigger |
 | REQ-003 | Support manual runs with optional `source_ref` and `force_build` | High | Dispatch inputs are available and affect source selection/build decision |
 | REQ-004 | Skip unchanged upstream commits | High | Build is skipped when both registries contain `sha-<full_commit_sha>` |
@@ -60,7 +60,7 @@ graph TD
 | --- | --- | --- |
 | SEC-001 | Use least-privilege GitHub token permissions | Workflow grants `contents: read` and `packages: write` only |
 | SEC-002 | Keep CNB credentials out of source control | CNB access token is read only from `CNB_TOKEN` secret |
-| SEC-003 | Avoid publishing from unreviewed local code | Workflow builds only the checked-out upstream repository |
+| SEC-003 | Avoid source vendoring | Workflow uses upstream source as build context and this repository's Dockerfile as build instructions |
 
 ### Performance Requirements
 
@@ -127,7 +127,7 @@ tags:
 | Upstream checkout failure | Fail workflow | Retry after upstream or network recovery |
 | Registry authentication failure | Fail before build | Fix `CNB_TOKEN` or GitHub package permissions |
 | Registry tag inspection failure | Treat as missing tag | Build and push both registries |
-| Docker build failure | Fail workflow | Inspect build logs and upstream Dockerfile changes |
+| Docker build failure | Fail workflow | Inspect build logs, maintained Dockerfile, and upstream source changes |
 | Push failure | Fail workflow | Retry after registry or credential issue is fixed |
 
 ## Quality Gates
@@ -159,7 +159,7 @@ tags:
 
 | System | Integration Type | Data Exchange | SLA Requirements |
 | --- | --- | --- | --- |
-| `oomol-lab/open-connector` | Source repository | Git checkout by ref | Available during workflow run |
+| `oomol-lab/open-connector` | Source repository | Git checkout by ref and Docker build context | Available during workflow run |
 | GHCR | Image registry | Docker manifest and layers | Accepts `GITHUB_TOKEN` package writes |
 | CNB Docker Registry | Image registry | Docker manifest and layers | Accepts `CNB_TOKEN` package writes |
 
@@ -193,7 +193,7 @@ tags:
 
 - **VLD-001**: Workflow YAML parses and exposes `schedule` and `workflow_dispatch` triggers.
 - **VLD-002**: `CNB_TOKEN` is the only user-provided secret.
-- **VLD-003**: Build step uses upstream `docker/Dockerfile`.
+- **VLD-003**: Build step uses this repository's maintained Dockerfile with upstream source context.
 - **VLD-004**: Both registry paths receive the same tag set.
 - **VLD-005**: Skipped runs do not execute the Docker build step.
 

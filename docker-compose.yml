@@ -1,0 +1,25 @@
+services:
+  connector:
+    # 建议使用基于本仓库 Dockerfile 重新构建后的镜像；旧的 20260707-1dbc5b0b131b 镜像缺少 migrations 文件。
+    image: docker.cnb.cool/znb/images/open-connector:latest
+    container_name: open-connector
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # 数据存储目录，容器内会在这里保存 SQLite 数据库和本地运行数据。
+      OOMOL_CONNECT_DATA_DIR: /app/data
+      # 对外访问地址，用于生成 OAuth 回调地址；如果通过域名或反向代理暴露服务，请改成实际地址。
+      OOMOL_CONNECT_ORIGIN: http://localhost:3000
+      # 凭据加密密钥，用于加密保存的第三方账号凭据和 OAuth 配置；生产环境建议填写长随机字符串。
+      OOMOL_CONNECT_ENCRYPTION_KEY:
+      # 管理端访问令牌；填写后，Web 控制台、管理 API 和文档页需要 Bearer Token 访问。
+      OOMOL_CONNECT_ADMIN_TOKEN:
+      # 运行时调用令牌；可作为 /v1 API 和 MCP 调用方的初始 Bearer Token。
+      OOMOL_CONNECT_RUNTIME_TOKEN:
+      # Action 允许列表，逗号分隔；例如 hackernews.*,github.get_current_user。
+      OOMOL_CONNECT_ALLOWED_ACTIONS:
+      # Action 禁止列表，逗号分隔；匹配到的 Action 即使在允许列表中也会被禁用。
+      OOMOL_CONNECT_BLOCKED_ACTIONS:
